@@ -25,15 +25,17 @@ const Register = () => {
   const isPasswordValid = passwordRules.every((r) => r.test(form.password))
 
   const handleChange = (e) => {
-    const { name, value } = e.target
-    setForm({ ...form, [name]: value })
-    setError('')
-
-    // Auto-jump to password field once email becomes valid
-    if (name === 'email' && emailRegex.test(value)) {
-      passwordRef.current?.focus()
-    }
+  const { name, value } = e.target
+  setForm({ ...form, [name]: value })
+  setError('')
+}
+  const handleEmailKeyDown = (e) => {
+  // Jump to password only when user presses Tab or Enter
+  if ((e.key === 'Tab' || e.key === 'Enter') && emailRegex.test(form.email)) {
+    e.preventDefault()
+    passwordRef.current?.focus()
   }
+}
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -93,6 +95,7 @@ const Register = () => {
               name="email"
               value={form.email}
               onChange={handleChange}
+              onKeyDown={handleEmailKeyDown}
               placeholder="name@gmail.com"
               className={`w-full border rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 ${
                 isEmailValid === null
