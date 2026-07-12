@@ -9,7 +9,14 @@ import sessionRoutes from './routes/session.routes.js'
 dotenv.config()
 const app = express()
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }))
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'https://ai-interview-coach-seven-delta.vercel.app',
+    process.env.CLIENT_URL
+  ].filter(Boolean),
+  credentials: true
+}))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
