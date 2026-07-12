@@ -7,7 +7,7 @@ import { protect } from '../middleware/auth.middleware.js'
 // Multer config — save uploaded PDF to /uploads folder temporarily
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/')
+    cb(null, '/tmp/')
   },
   filename: (req, file, cb) => {
     cb(null, `resume-${Date.now()}${path.extname(file.originalname)}`)

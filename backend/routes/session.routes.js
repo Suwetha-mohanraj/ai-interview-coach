@@ -12,7 +12,7 @@ import { protect } from '../middleware/auth.middleware.js'
 
 // Multer for audio uploads
 const audioStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
+  destination: (req, file, cb) => cb(null, '/tmp/'),
   filename: (req, file, cb) => cb(null, `audio-${Date.now()}.webm`)
 })
 
