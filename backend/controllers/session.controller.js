@@ -117,11 +117,17 @@ const generateExtraQuestions = async (role, difficulty, count) => {
         messages: [
           {
             role: 'user',
-            content: `You are an expert technical interviewer. Generate ${count} interview questions for a ${role} candidate at ${difficulty} difficulty level.
+  content: `You are an expert technical interviewer. Generate exactly ${count} interview questions for a ${role} role candidate.
 
-Mix behavioral and technical questions as appropriate for this difficulty level.
+Difficulty: ${difficulty === 'mixed' ? 'mix of easy, medium and hard' : difficulty}
 
-Respond ONLY with a valid JSON array, no extra text, no markdown. Format exactly:
+Requirements:
+- Mix behavioral and technical questions
+- Questions must be specific to ${role} responsibilities and skills
+- Each question should be unique and realistic
+- Include questions about tools, concepts, and scenarios relevant to ${role}
+
+Respond ONLY with a valid JSON array, no extra text, no markdown:
 [
   { "question_text": "...", "category": "behavioral" or "technical", "ideal_keywords": ["keyword1", "keyword2"] }
 ]`
@@ -169,49 +175,52 @@ export const createSession = async (req, res) => {
     }
 
     const count = question_count || 5
-    const query = { role_tag: role }
-    if (difficulty && difficulty !== 'mixed') {
-      query.difficulty = difficulty
-    }
-
-    const allQuestions = await Question.find(query)
-
-    if (allQuestions.length === 0 && (!difficulty || difficulty === 'mixed')) {
-      return res.status(404).json({
-        success: false,
-        message: `No questions found for role: ${role}`
-      })
-    }
-
     let selectedQuestions = []
 
-    if (allQuestions.length >= count) {
-      const shuffled = allQuestions.sort(() => Math.random() - 0.5)
-      selectedQuestions = shuffled.slice(0, count)
+    // Step 1 — Try AI generation first (works for ANY role)
+    console.log(`Generating ${count} questions for ${role} (${difficulty || 'mixed'}) with AI...`)
+
+    const aiQuestions = await generateExtraQuestions(role, difficulty || 'mixed', count)
+
+    if (aiQuestions.length >= count) {
+      // AI gave us enough questions — use them
+      selectedQuestions = aiQuestions.slice(0, count)
+      console.log(`✅ AI generated ${selectedQuestions.length} questions for ${role}`)
     } else {
-      selectedQuestions = [...allQuestions]
-      const missingCount = count - allQuestions.length
+      // Step 2 — AI didn't give enough, fill with seed questions
+      console.log(`AI only gave ${aiQuestions.length}/${count}. Filling from seed...`)
 
-      console.log(`Only ${allQuestions.length}/${count} questions found for ${role} (${difficulty}). Generating ${missingCount} more with AI...`)
-
-      const aiQuestions = await generateExtraQuestions(role, difficulty || 'medium', missingCount)
-      selectedQuestions = [...selectedQuestions, ...aiQuestions]
-
-      if (selectedQuestions.length < count) {
-        const fallbackPool = await Question.find({ role_tag: role })
-        const remaining = count - selectedQuestions.length
-        const extraFromPool = fallbackPool
-          .filter(q => !selectedQuestions.some(sq => sq._id?.toString() === q._id?.toString()))
-          .sort(() => Math.random() - 0.5)
-          .slice(0, remaining)
-        selectedQuestions = [...selectedQuestions, ...extraFromPool]
+      const query = { role_tag: role }
+      if (difficulty && difficulty !== 'mixed') {
+        query.difficulty = difficulty
       }
+
+      const seedQuestions = await Question.find(query)
+      const shuffledSeed = seedQuestions.sort(() => Math.random() - 0.5)
+
+      // Combine AI + seed, remove duplicates
+      const combined = [...aiQuestions]
+      for (const q of shuffledSeed) {
+        if (combined.length >= count) break
+        combined.push(q)
+      }
+
+      // Step 3 — If still not enough, try any role from seed
+      if (combined.length < count) {
+        const fallbackSeed = await Question.find({})
+          .sort(() => Math.random() - 0.5)
+          .limit(count - combined.length)
+        combined.push(...fallbackSeed)
+      }
+
+      selectedQuestions = combined.slice(0, count)
+      console.log(`✅ Final: ${selectedQuestions.length} questions (AI + seed combined)`)
     }
 
     if (selectedQuestions.length === 0) {
       return res.status(404).json({
         success: false,
-        message: `No questions available for role: ${role}`
+        message: 'Could not generate questions. Please try again.'
       })
     }
 
@@ -228,11 +237,11 @@ export const createSession = async (req, res) => {
       success: true,
       session,
       questions: selectedQuestions.map((q, i) => ({
-        _id: q._id,
+        _id: q._id || `ai-${i}-${Date.now()}`,
         question_text: q.question_text,
-        category: q.category,
-        difficulty: q.difficulty,
-        ideal_keywords: q.ideal_keywords,
+        category: q.category || 'technical',
+        difficulty: q.difficulty || difficulty || 'medium',
+        ideal_keywords: q.ideal_keywords || [],
         question_number: i + 1,
         is_ai_generated: q.is_ai_generated || false
       }))
