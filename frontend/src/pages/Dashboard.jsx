@@ -2,83 +2,159 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import ResumeUpload from '../components/ResumeUpload'
+import ThemeToggle from '../components/ThemeToggle'
 
 const Dashboard = () => {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [currentUser, setCurrentUser] = useState(user)
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
-  }
-
-  const handleRoleSelected = (updatedUser) => {
-    setCurrentUser(updatedUser)
-  }
+  const handleLogout = () => { logout(); navigate('/login') }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-xl">🎯</span>
-          <span className="font-semibold text-gray-900">AI Interview Coach</span>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
+
+      {/* Navbar */}
+      <nav style={{
+        borderBottom: '0.5px solid var(--border)',
+        padding: '16px 24px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        background: 'var(--nav-bg)', backdropFilter: 'blur(12px)',
+        position: 'sticky', top: 0, zIndex: 50
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{
+            width: '32px', height: '32px', borderRadius: '10px',
+            background: '#4F46E5', display: 'flex', alignItems: 'center',
+            justifyContent: 'center', fontSize: '16px'
+          }}>🎯</div>
+          <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+            AI Interview Coach
+          </span>
         </div>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-gray-600">Hey, {currentUser?.name?.split(' ')[0]}!</span>
-          <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-red-500 transition-colors">
-            Logout
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+            Hey, {currentUser?.name?.split(' ')[0]}!
+          </span>
+          <ThemeToggle />
+          <button onClick={handleLogout} style={{
+            background: 'transparent', border: '0.5px solid var(--border)',
+            borderRadius: '8px', padding: '6px 12px', fontSize: '12px',
+            color: 'var(--text-secondary)', cursor: 'pointer'
+          }}>Logout</button>
         </div>
       </nav>
 
-      <main className="max-w-4xl mx-auto px-6 py-10">
-        <div className="bg-indigo-600 rounded-2xl p-6 text-white mb-8">
-          <h1 className="text-2xl font-semibold">Welcome, {currentUser?.name} 👋</h1>
-          <p className="text-indigo-200 text-sm mt-1">
-            {currentUser?.target_role
-              ? `Preparing for: ${currentUser.target_role}`
-              : 'Upload your resume or choose a role to get started'}
+      <main style={{ maxWidth: '900px', margin: '0 auto', padding: '32px 24px' }}>
+
+        {/* Hero card */}
+        <div className="animate-fade-up" style={{
+          background: 'var(--hero-gradient)',
+          border: '0.5px solid var(--hero-border)',
+          borderRadius: '20px', padding: '28px',
+          marginBottom: '20px', position: 'relative', overflow: 'hidden'
+        }}>
+          <div style={{
+            position: 'absolute', width: '300px', height: '300px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, var(--orb-color), transparent)',
+            top: '-80px', right: '-60px', pointerEvents: 'none'
+          }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+            <div style={{
+              width: '6px', height: '6px', borderRadius: '50%',
+              background: '#4F46E5', animation: 'blink 1.5s ease-in-out infinite'
+            }} />
+            <span style={{ fontSize: '12px', color: '#818CF8' }}>
+              {currentUser?.target_role
+                ? `Preparing for: ${currentUser.target_role}`
+                : 'Set your target role'}
+            </span>
+          </div>
+          <h1 style={{
+            fontSize: '24px', fontWeight: 500,
+            color: 'var(--text-primary)', marginBottom: '4px'
+          }}>
+            Welcome, {currentUser?.name?.split(' ')[0]} 👋
+          </h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+            {currentUser?.total_sessions > 0
+              ? `${currentUser.total_sessions} sessions completed · Keep going!`
+              : 'Start your first practice session today'}
           </p>
         </div>
 
+        {/* Stats */}
+        <div className="animate-fade-up delay-100" style={{
+          display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
+          gap: '12px', marginBottom: '20px'
+        }}>
+          {[
+            { icon: '📋', value: currentUser?.total_sessions ?? 0, label: 'Sessions done' },
+            { icon: '📈', value: currentUser?.avg_score ? `${currentUser.avg_score}%` : '—', label: 'Avg score' },
+            { icon: '🔥', value: '1 day', label: 'Current streak' }
+          ].map((stat) => (
+            <div key={stat.label} className="dark-card" style={{ padding: '20px' }}>
+              <div style={{ fontSize: '22px', marginBottom: '10px' }}>{stat.icon}</div>
+              <div style={{
+                fontSize: '22px', fontWeight: 500,
+                color: 'var(--text-primary)', marginBottom: '2px'
+              }}>{stat.value}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{stat.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Resume upload */}
         {!currentUser?.target_role && (
-          <ResumeUpload onRoleSelected={handleRoleSelected} />
+          <div className="animate-fade-up delay-200">
+            <ResumeUpload onRoleSelected={setCurrentUser} />
+          </div>
         )}
 
+        {/* Role banner */}
         {currentUser?.target_role && (
-          <div className="bg-green-50 border border-green-200 rounded-xl px-5 py-4 mb-6 flex items-center justify-between">
+          <div className="animate-fade-in" style={{
+            background: 'var(--success-bg)',
+            border: '0.5px solid var(--success-border)',
+            borderRadius: '12px', padding: '14px 18px',
+            marginBottom: '16px',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+          }}>
             <div>
-              <p className="text-sm font-medium text-green-800">Target role set ✓</p>
-              <p className="text-sm text-green-600 mt-0.5">{currentUser.target_role}</p>
+              <p style={{ fontSize: '12px', fontWeight: 500, color: 'var(--success)' }}>
+                Target role set ✓
+              </p>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                {currentUser.target_role}
+              </p>
             </div>
             <button
               onClick={() => setCurrentUser({ ...currentUser, target_role: '' })}
-              className="text-xs text-green-700 underline hover:text-green-900"
-            >
+              style={{
+                background: 'transparent', border: 'none',
+                fontSize: '12px', color: 'var(--success)',
+                cursor: 'pointer', textDecoration: 'underline'
+              }}>
               Change role
             </button>
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          {[
-            { label: 'Sessions done', value: currentUser?.total_sessions ?? 0, icon: '📋' },
-            { label: 'Avg score', value: currentUser?.avg_score ? `${currentUser.avg_score}%` : '—', icon: '📈' },
-            { label: 'Current streak', value: '1 day', icon: '🔥' }
-          ].map((stat) => (
-            <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-5">
-              <div className="text-2xl mb-2">{stat.icon}</div>
-              <div className="text-2xl font-semibold text-gray-900">{stat.value}</div>
-              <div className="text-sm text-gray-500 mt-0.5">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center">
-          <div className="text-4xl mb-3">🚀</div>
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">Ready to practice?</h2>
-          <p className="text-gray-500 text-sm mb-5">
+        {/* Start CTA */}
+        <div className="dark-card animate-fade-up delay-300" style={{ padding: '32px', textAlign: 'center' }}>
+          <div style={{
+            fontSize: '40px', marginBottom: '12px',
+            animation: 'float 3s ease-in-out infinite'
+          }}>🚀</div>
+          <h2 style={{
+            fontSize: '16px', fontWeight: 500,
+            color: 'var(--text-primary)', marginBottom: '6px'
+          }}>Ready to practice?</h2>
+          <p style={{
+            fontSize: '13px', color: 'var(--text-secondary)',
+            marginBottom: '20px'
+          }}>
             {currentUser?.target_role
               ? `Start a mock interview for ${currentUser.target_role}`
               : 'Set your target role above to begin'}
@@ -86,13 +162,14 @@ const Dashboard = () => {
           <button
             onClick={() => navigate('/start-interview')}
             disabled={!currentUser?.target_role}
-            className={`font-medium px-6 py-2.5 rounded-lg text-sm transition-colors ${
-              currentUser?.target_role
-                ? 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer'
-                : 'bg-indigo-100 text-indigo-400 cursor-not-allowed'
-            }`}
+            className="btn-accent"
+            style={{
+              padding: '12px 32px', fontSize: '14px',
+              borderRadius: '12px',
+              opacity: currentUser?.target_role ? 1 : 0.4
+            }}
           >
-            {currentUser?.target_role ? 'Start Interview' : 'Set a role first'}
+            Start Interview →
           </button>
         </div>
       </main>

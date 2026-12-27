@@ -12,7 +12,6 @@ const Register = () => {
   const [loading, setLoading] = useState(false)
 
   const emailRegex = /^[a-z0-9._%+-]+@gmail\.com$/
-
   const passwordRules = [
     { label: 'At least 8 characters', test: (v) => v.length >= 8 },
     { label: '1 uppercase letter (A-Z)', test: (v) => /[A-Z]/.test(v) },
@@ -22,34 +21,25 @@ const Register = () => {
   ]
 
   const isEmailValid = form.email.length === 0 ? null : emailRegex.test(form.email)
-  const isPasswordValid = passwordRules.every((r) => r.test(form.password))
+  const isPasswordValid = passwordRules.every(r => r.test(form.password))
 
   const handleChange = (e) => {
-  const { name, value } = e.target
-  setForm({ ...form, [name]: value })
-  setError('')
-}
-  const handleEmailKeyDown = (e) => {
-  // Jump to password only when user presses Tab or Enter
-  if ((e.key === 'Tab' || e.key === 'Enter') && emailRegex.test(form.email)) {
-    e.preventDefault()
-    passwordRef.current?.focus()
+    setForm({ ...form, [e.target.name]: e.target.value })
+    setError('')
   }
-}
+
+  const handleEmailKeyDown = (e) => {
+    if ((e.key === 'Tab' || e.key === 'Enter') && emailRegex.test(form.email)) {
+      e.preventDefault()
+      passwordRef.current?.focus()
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-
-    if (!form.name || !form.email || !form.password) {
-      return setError('All fields are required')
-    }
-    if (!emailRegex.test(form.email)) {
-      return setError('Email must be lowercase and valid (e.g. name@gmail.com)')
-    }
-    if (!isPasswordValid) {
-      return setError('Password does not meet all requirements below')
-    }
-
+    if (!form.name || !form.email || !form.password) return setError('All fields are required')
+    if (!emailRegex.test(form.email)) return setError('Only Gmail addresses allowed (name@gmail.com)')
+    if (!isPasswordValid) return setError('Password does not meet all requirements')
     setLoading(true)
     try {
       await register(form.name, form.email, form.password)
@@ -62,81 +52,87 @@ const Register = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900">Create your account</h1>
-          <p className="text-gray-500 text-sm mt-1">Start practicing smarter interviews</p>
+    <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
+      style={{ background: 'var(--bg-primary)' }}>
+
+      <div style={{
+        position: 'absolute', width: '500px', height: '500px',
+        borderRadius: '50%', top: '50%', left: '50%',
+        background: `radial-gradient(circle, var(--orb-color) 0%, transparent 70%)`,
+        animation: 'pulseOrb 4s ease-in-out infinite', pointerEvents: 'none'
+      }} />
+
+      <div className="glass-card animate-fade-up" style={{
+        width: '100%', maxWidth: '420px',
+        padding: '36px', position: 'relative', zIndex: 1
+      }}>
+
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '28px' }}>
+          <div className="animate-float" style={{
+            width: '48px', height: '48px', borderRadius: '14px',
+            background: '#4F46E5', display: 'flex', alignItems: 'center',
+            justifyContent: 'center', fontSize: '22px', marginBottom: '14px'
+          }}>🎯</div>
+          <h1 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+            Create your account
+          </h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+            Start practicing smarter interviews
+          </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-5">
-            {error}
-          </div>
+          <div className="animate-fade-in" style={{
+            background: 'var(--danger-bg)',
+            border: '0.5px solid var(--danger-border)',
+            borderRadius: '10px', padding: '10px 14px',
+            fontSize: '13px', color: 'var(--danger-text)', marginBottom: '18px'
+          }}>{error}</div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Full name</label>
-            <input
-              type="text"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Suwetha Mohanraj"
-              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
-            />
+            <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
+              Full name
+            </label>
+            <input name="name" type="text" value={form.name}
+              onChange={handleChange} placeholder="Your name"
+              className="dark-input" />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email address</label>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              onKeyDown={handleEmailKeyDown}
+            <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
+              Email address
+            </label>
+            <input name="email" type="email" value={form.email}
+              onChange={handleChange} onKeyDown={handleEmailKeyDown}
               placeholder="name@gmail.com"
-              className={`w-full border rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 ${
-                isEmailValid === null
-                  ? 'border-gray-300 focus:ring-indigo-400'
-                  : isEmailValid
-                  ? 'border-green-400 focus:ring-green-300'
-                  : 'border-red-400 focus:ring-red-300'
-              }`}
-            />
+              className={`dark-input ${isEmailValid === null ? '' : isEmailValid ? 'valid' : 'invalid'}`} />
             {form.email.length > 0 && (
-              <p className={`text-xs mt-1 ${isEmailValid ? 'text-green-600' : 'text-red-500'}`}>
-                {isEmailValid ? '✓ Valid email format' : '✗ Must be lowercase, valid format (e.g. name@gmail.com)'}
+              <p style={{ fontSize: '11px', marginTop: '4px', color: isEmailValid ? 'var(--success)' : 'var(--danger)' }}>
+                {isEmailValid ? '✓ Valid Gmail address' : '✗ Must be a Gmail address'}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input
-              type="password"
-              name="password"
-              ref={passwordRef}
-              value={form.password}
-              onChange={handleChange}
+            <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
+              Password
+            </label>
+            <input name="password" type="password" ref={passwordRef}
+              value={form.password} onChange={handleChange}
               placeholder="Create a strong password"
-              className={`w-full border rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 ${
-                form.password.length === 0
-                  ? 'border-gray-300 focus:ring-indigo-400'
-                  : isPasswordValid
-                  ? 'border-green-400 focus:ring-green-300'
-                  : 'border-red-400 focus:ring-red-300'
-              }`}
-            />
+              className={`dark-input ${form.password.length === 0 ? '' : isPasswordValid ? 'valid' : 'invalid'}`} />
             {form.password.length > 0 && (
-              <div className="mt-2 space-y-1">
-                {passwordRules.map((rule) => {
+              <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                {passwordRules.map(rule => {
                   const pass = rule.test(form.password)
                   return (
-                    <p key={rule.label} className={`text-xs flex items-center gap-1.5 ${pass ? 'text-green-600' : 'text-gray-400'}`}>
-                      <span>{pass ? '✓' : '○'}</span>
-                      {rule.label}
+                    <p key={rule.label} style={{
+                      fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px',
+                      color: pass ? 'var(--success)' : 'var(--text-muted)'
+                    }}>
+                      <span>{pass ? '✓' : '○'}</span>{rule.label}
                     </p>
                   )
                 })}
@@ -144,18 +140,17 @@ const Register = () => {
             )}
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium py-2.5 rounded-lg text-sm transition-colors mt-2"
-          >
+          <button type="submit" className="btn-accent" disabled={loading}
+            style={{ padding: '12px', fontSize: '14px', marginTop: '4px', borderRadius: '12px' }}>
             {loading ? 'Creating account...' : 'Create account'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)', marginTop: '20px' }}>
           Already have an account?{' '}
-          <Link to="/login" className="text-indigo-600 hover:underline font-medium">Sign in</Link>
+          <Link to="/login" style={{ color: '#818CF8', textDecoration: 'none', fontWeight: 500 }}>
+            Sign in
+          </Link>
         </p>
       </div>
     </div>

@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext'
 const Login = () => {
   const { login } = useAuth()
   const navigate = useNavigate()
-
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -17,9 +16,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!form.email || !form.password) {
-      return setError('Please enter your email and password')
-    }
+    if (!form.email || !form.password) return setError('Please enter your email and password')
     setLoading(true)
     try {
       await login(form.email, form.password)
@@ -32,56 +29,83 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900">Welcome back</h1>
-          <p className="text-gray-500 text-sm mt-1">Sign in to continue your practice</p>
+    <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
+      style={{ background: 'var(--bg-primary)' }}>
+
+      {/* Animated orb */}
+      <div style={{
+        position: 'absolute', width: '500px', height: '500px',
+        borderRadius: '50%', top: '50%', left: '50%',
+        background: `radial-gradient(circle, var(--orb-color) 0%, transparent 70%)`,
+        animation: 'pulseOrb 4s ease-in-out infinite',
+        pointerEvents: 'none'
+      }} />
+
+      {/* Grid pattern */}
+      <div style={{
+        position: 'absolute', inset: 0, opacity: 0.03,
+        backgroundImage: `linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px)`,
+        backgroundSize: '40px 40px', pointerEvents: 'none'
+      }} />
+
+      <div className="glass-card animate-fade-up" style={{
+        width: '100%', maxWidth: '400px',
+        padding: '36px', position: 'relative', zIndex: 1
+      }}>
+
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '28px' }}>
+          <div className="animate-float" style={{
+            width: '48px', height: '48px', borderRadius: '14px',
+            background: '#4F46E5', display: 'flex', alignItems: 'center',
+            justifyContent: 'center', fontSize: '22px', marginBottom: '14px'
+          }}>🎯</div>
+          <h1 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+            Welcome back
+          </h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+            Sign in to continue your practice
+          </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-5">
-            {error}
-          </div>
+          <div className="animate-fade-in" style={{
+            background: 'var(--danger-bg)',
+            border: '0.5px solid var(--danger-border)',
+            borderRadius: '10px', padding: '10px 14px',
+            fontSize: '13px', color: 'var(--danger-text)', marginBottom: '18px'
+          }}>{error}</div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email address</label>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@email.com"
-              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
-            />
+            <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
+              Email address
+            </label>
+            <input name="email" type="email" value={form.email}
+              onChange={handleChange} placeholder="name@gmail.com"
+              className="dark-input" />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="Enter your password"
-              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
-            />
+            <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
+              Password
+            </label>
+            <input name="password" type="password" value={form.password}
+              onChange={handleChange} placeholder="••••••••"
+              className="dark-input" />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium py-2.5 rounded-lg text-sm transition-colors mt-2"
-          >
+          <button type="submit" className="btn-accent" disabled={loading}
+            style={{ padding: '12px', fontSize: '14px', marginTop: '4px', borderRadius: '12px' }}>
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)', marginTop: '20px' }}>
           Don't have an account?{' '}
-          <Link to="/register" className="text-indigo-600 hover:underline font-medium">Sign up free</Link>
+          <Link to="/register" style={{ color: '#818CF8', textDecoration: 'none', fontWeight: 500 }}>
+            Sign up free
+          </Link>
         </p>
       </div>
     </div>

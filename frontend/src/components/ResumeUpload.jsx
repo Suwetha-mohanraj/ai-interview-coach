@@ -2,20 +2,13 @@ import { useState } from 'react'
 import api from '../api/axios'
 
 const COMMON_ROLES = [
-  'Frontend Developer',
-  'Backend Developer',
-  'Full Stack Developer',
-  'Data Analyst',
-  'Data Scientist',
-  'Business Analyst',
-  'Software Engineer',
-  'DevOps Engineer',
-  'UI/UX Designer',
-  'Product Manager'
+  'Frontend Developer', 'Backend Developer', 'Full Stack Developer',
+  'Data Analyst', 'Data Scientist', 'Business Analyst',
+  'Software Engineer', 'DevOps Engineer', 'UI/UX Designer', 'Product Manager'
 ]
 
 const ResumeUpload = ({ onRoleSelected }) => {
-  const [step, setStep] = useState('choose') // 'choose' | 'uploading' | 'suggestions' | 'manual'
+  const [step, setStep] = useState('choose')
   const [suggestions, setSuggestions] = useState([])
   const [selectedRole, setSelectedRole] = useState('')
   const [manualRole, setManualRole] = useState('')
@@ -26,18 +19,10 @@ const ResumeUpload = ({ onRoleSelected }) => {
   const handleFileUpload = async (e) => {
     const file = e.target.files[0]
     if (!file) return
+    if (file.type !== 'application/pdf') return setError('Only PDF files are allowed')
+    if (file.size > 5 * 1024 * 1024) return setError('File size must be under 5MB')
 
-    if (file.type !== 'application/pdf') {
-      return setError('Only PDF files are allowed')
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      return setError('File size must be under 5MB')
-    }
-
-    setFileName(file.name)
-    setError('')
-    setLoading(true)
-    setStep('uploading')
+    setFileName(file.name); setError(''); setLoading(true); setStep('uploading')
 
     const formData = new FormData()
     formData.append('resume', file)
@@ -46,8 +31,7 @@ const ResumeUpload = ({ onRoleSelected }) => {
       const { data } = await api.post('/users/analyze-resume', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
-      setSuggestions(data.suggestions)
-      setStep('suggestions')
+      setSuggestions(data.suggestions); setStep('suggestions')
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to analyze resume. Try again.')
       setStep('choose')
@@ -61,7 +45,7 @@ const ResumeUpload = ({ onRoleSelected }) => {
     try {
       const { data } = await api.put('/users/set-role', { role })
       onRoleSelected(data.user)
-    } catch (err) {
+    } catch {
       setError('Failed to set role. Try again.')
     } finally {
       setLoading(false)
@@ -74,169 +58,167 @@ const ResumeUpload = ({ onRoleSelected }) => {
     await handleConfirmRole(role)
   }
 
-  // ── Step 1: Choose upload or skip ──────────────────────
-  if (step === 'choose') {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
-        <h2 className="text-base font-semibold text-gray-900 mb-1">Set your target role</h2>
-        <p className="text-sm text-gray-500 mb-5">Upload your resume and we'll suggest the best matching roles, or pick one manually.</p>
+  if (step === 'choose') return (
+    <div className="dark-card" style={{ padding: '20px', marginBottom: '16px' }}>
+      <h2 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+        Set your target role
+      </h2>
+      <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+        Upload your resume for AI suggestions, or pick a role manually.
+      </p>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-4">
-            {error}
-          </div>
-        )}
+      {error && (
+        <div style={{
+          background: 'var(--danger-bg)', border: '0.5px solid var(--danger-border)',
+          borderRadius: '10px', padding: '10px 14px', fontSize: '13px',
+          color: 'var(--danger-text)', marginBottom: '14px'
+        }}>{error}</div>
+      )}
 
-        <div className="grid grid-cols-2 gap-4">
-          {/* Upload option */}
-          <label className="flex flex-col items-center justify-center border-2 border-dashed border-indigo-300 rounded-xl p-6 cursor-pointer hover:bg-indigo-50 transition-colors">
-            <div className="text-3xl mb-2">📄</div>
-            <p className="text-sm font-medium text-indigo-700 text-center">Upload Resume</p>
-            <p className="text-xs text-gray-400 text-center mt-1">PDF only, max 5MB</p>
-            <p className="text-xs text-indigo-500 mt-2 text-center">AI will suggest matching roles</p>
-            <input
-              type="file"
-              accept=".pdf"
-              className="hidden"
-              onChange={handleFileUpload}
-            />
-          </label>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        <label style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          justifyContent: 'center', padding: '24px 16px', borderRadius: '14px',
+          border: '1.5px dashed var(--border-accent)', cursor: 'pointer',
+          background: 'var(--accent-light)', transition: 'all 0.2s'
+        }}>
+          <div style={{ fontSize: '28px', marginBottom: '8px' }}>📄</div>
+          <p style={{ fontSize: '13px', fontWeight: 500, color: '#818CF8', marginBottom: '4px' }}>Upload Resume</p>
+          <p style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>PDF only, max 5MB</p>
+          <p style={{ fontSize: '11px', color: '#818CF8', marginTop: '6px' }}>AI suggests matching roles</p>
+          <input type="file" accept=".pdf" style={{ display: 'none' }} onChange={handleFileUpload} />
+        </label>
 
-          {/* Manual option */}
-          <button
-            onClick={() => setStep('manual')}
-            className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl p-6 hover:bg-gray-50 transition-colors"
-          >
-            <div className="text-3xl mb-2">🎯</div>
-            <p className="text-sm font-medium text-gray-700 text-center">Choose Manually</p>
-            <p className="text-xs text-gray-400 text-center mt-1">Skip resume upload</p>
-            <p className="text-xs text-gray-500 mt-2 text-center">Pick from common roles</p>
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  // ── Step 2: Uploading/analyzing ─────────────────────────
-  if (step === 'uploading') {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
-        <div className="flex flex-col items-center py-6">
-          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-sm font-medium text-gray-900">Analyzing your resume...</p>
-          <p className="text-xs text-gray-500 mt-1">{fileName}</p>
-          <p className="text-xs text-gray-400 mt-2">Claude AI is reading your skills and experience</p>
-        </div>
-      </div>
-    )
-  }
-
-  // ── Step 3: Show AI suggestions ─────────────────────────
-  if (step === 'suggestions') {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-lg">🤖</span>
-          <h2 className="text-base font-semibold text-gray-900">AI Role Suggestions</h2>
-        </div>
-        <p className="text-sm text-gray-500 mb-5">Based on your resume, here are your best matching roles. Pick one to start practicing.</p>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-4">
-            {error}
-          </div>
-        )}
-
-        <div className="space-y-3 mb-4">
-          {suggestions.map((s, i) => (
-            <button
-              key={i}
-              onClick={() => handleConfirmRole(s.role)}
-              disabled={loading}
-              className="w-full text-left border border-gray-200 rounded-xl p-4 hover:border-indigo-400 hover:bg-indigo-50 transition-all disabled:opacity-50"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-gray-900">{s.role}</p>
-                <span className="text-xs text-indigo-600 font-medium">Select →</span>
-              </div>
-              <p className="text-xs text-gray-500 mt-1">{s.reason}</p>
-            </button>
-          ))}
-        </div>
-
-        <button
-          onClick={() => setStep('manual')}
-          className="text-sm text-gray-400 hover:text-gray-600 underline"
-        >
-          None of these? Choose manually instead
+        <button onClick={() => setStep('manual')} style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          justifyContent: 'center', padding: '24px 16px', borderRadius: '14px',
+          border: '1.5px dashed var(--border)', cursor: 'pointer',
+          background: 'transparent', transition: 'all 0.2s'
+        }}>
+          <div style={{ fontSize: '28px', marginBottom: '8px' }}>🎯</div>
+          <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>Choose Manually</p>
+          <p style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Skip resume upload</p>
+          <p style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '6px' }}>Pick from common roles</p>
         </button>
       </div>
-    )
-  }
+    </div>
+  )
 
-  // ── Step 4: Manual role selection ──────────────────────
-  if (step === 'manual') {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
-        <h2 className="text-base font-semibold text-gray-900 mb-1">Choose your target role</h2>
-        <p className="text-sm text-gray-500 mb-5">Select from the list or type your own role below.</p>
+  if (step === 'uploading') return (
+    <div className="dark-card" style={{ padding: '32px', marginBottom: '16px', textAlign: 'center' }}>
+      <div style={{ width: '36px', height: '36px', border: '3px solid #4F46E5', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 14px' }} />
+      <p style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+        Analyzing your resume...
+      </p>
+      <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>{fileName}</p>
+      <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>AI is reading your skills and experience</p>
+    </div>
+  )
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-4">
-            {error}
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-2 mb-4">
-          {COMMON_ROLES.map((role) => (
-            <button
-              key={role}
-              onClick={() => setSelectedRole(role)}
-              className={`text-left text-sm px-3 py-2.5 rounded-lg border transition-all ${
-                selectedRole === role
-                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-medium'
-                  : 'border-gray-200 text-gray-700 hover:border-indigo-300'
-              }`}
-            >
-              {role}
-            </button>
-          ))}
-        </div>
-
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Or type a custom role
-          </label>
-          <input
-            type="text"
-            value={manualRole}
-            onChange={(e) => {
-              setManualRole(e.target.value)
-              setSelectedRole('')
-            }}
-            placeholder="e.g. Cloud Engineer, QA Analyst..."
-            className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
-          />
-        </div>
-
-        <div className="flex gap-3">
-          <button
-            onClick={handleManualSubmit}
-            disabled={loading || (!selectedRole && !manualRole)}
-            className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium py-2.5 rounded-lg text-sm transition-colors"
-          >
-            {loading ? 'Saving...' : 'Confirm Role'}
-          </button>
-          <button
-            onClick={() => setStep('choose')}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50"
-          >
-            Back
-          </button>
-        </div>
+  if (step === 'suggestions') return (
+    <div className="dark-card" style={{ padding: '20px', marginBottom: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+        <span style={{ fontSize: '18px' }}>🤖</span>
+        <h2 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>AI Role Suggestions</h2>
       </div>
-    )
-  }
+      <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+        Based on your resume, here are your best matching roles.
+      </p>
+
+      {error && (
+        <div style={{
+          background: 'var(--danger-bg)', border: '0.5px solid var(--danger-border)',
+          borderRadius: '10px', padding: '10px 14px', fontSize: '13px',
+          color: 'var(--danger-text)', marginBottom: '14px'
+        }}>{error}</div>
+      )}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
+        {suggestions.map((s, i) => (
+          <button key={i} onClick={() => handleConfirmRole(s.role)} disabled={loading}
+            style={{
+              textAlign: 'left', padding: '14px 16px', borderRadius: '12px', cursor: 'pointer',
+              border: '0.5px solid var(--border)', background: 'transparent',
+              transition: 'all 0.2s', opacity: loading ? 0.6 : 1
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.borderColor = 'var(--border-accent)'
+              e.currentTarget.style.background = 'var(--accent-light)'
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.borderColor = 'var(--border)'
+              e.currentTarget.style.background = 'transparent'
+            }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>{s.role}</p>
+              <span style={{ fontSize: '12px', color: '#818CF8' }}>Select →</span>
+            </div>
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>{s.reason}</p>
+          </button>
+        ))}
+      </div>
+
+      <button onClick={() => setStep('manual')} style={{
+        background: 'transparent', border: 'none', fontSize: '13px',
+        color: 'var(--text-secondary)', cursor: 'pointer', textDecoration: 'underline'
+      }}>None of these? Choose manually instead</button>
+    </div>
+  )
+
+  if (step === 'manual') return (
+    <div className="dark-card" style={{ padding: '20px', marginBottom: '16px' }}>
+      <h2 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+        Choose your target role
+      </h2>
+      <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+        Select from the list or type your own role.
+      </p>
+
+      {error && (
+        <div style={{
+          background: 'var(--danger-bg)', border: '0.5px solid var(--danger-border)',
+          borderRadius: '10px', padding: '10px 14px', fontSize: '13px',
+          color: 'var(--danger-text)', marginBottom: '14px'
+        }}>{error}</div>
+      )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginBottom: '14px' }}>
+        {COMMON_ROLES.map(role => (
+          <button key={role} onClick={() => setSelectedRole(role)} style={{
+            textAlign: 'left', fontSize: '12px', padding: '10px 12px', borderRadius: '10px',
+            border: `0.5px solid ${selectedRole === role ? 'var(--border-accent)' : 'var(--border)'}`,
+            background: selectedRole === role ? 'var(--accent-light)' : 'transparent',
+            color: selectedRole === role ? '#818CF8' : 'var(--text-secondary)',
+            cursor: 'pointer', fontWeight: selectedRole === role ? 500 : 400, transition: 'all 0.15s'
+          }}>{role}</button>
+        ))}
+      </div>
+
+      <div style={{ marginBottom: '14px' }}>
+        <label style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>
+          Or type a custom role
+        </label>
+        <input type="text" value={manualRole}
+          onChange={(e) => { setManualRole(e.target.value); setSelectedRole('') }}
+          placeholder="e.g. Cloud Engineer, QA Analyst..."
+          className="dark-input" />
+      </div>
+
+      <div style={{ display: 'flex', gap: '10px' }}>
+        <button onClick={handleManualSubmit}
+          disabled={loading || (!selectedRole && !manualRole)}
+          className="btn-accent"
+          style={{ flex: 1, padding: '11px', fontSize: '13px', borderRadius: '10px' }}>
+          {loading ? 'Saving...' : 'Confirm Role'}
+        </button>
+        <button onClick={() => setStep('choose')} style={{
+          padding: '11px 16px', borderRadius: '10px', cursor: 'pointer',
+          border: '0.5px solid var(--border)', background: 'transparent',
+          fontSize: '13px', color: 'var(--text-secondary)'
+        }}>Back</button>
+      </div>
+    </div>
+  )
 }
 
 export default ResumeUpload
